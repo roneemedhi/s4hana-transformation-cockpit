@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S/4HANA Transformation Cockpit — Migration Readiness Demo</title>
+<meta name="description" content="Independent portfolio demo: migration readiness heatmap, path recommendation, wave plan and risk register for a fictional ECC-to-S/4HANA-style programme.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%230284c7%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">▦</span>
+    <div>
+      <p class="eyebrow">Programme engineering · Blueprint 01</p>
+      <h1>S/4HANA Transformation Cockpit</h1>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="themeToggle" type="button" aria-pressed="false">Dark theme</button>
+    <button id="resetBtn" type="button">Reset sample data</button>
+  </div>
+</header>
+
+<p class="banner" role="note">Independent portfolio demo with fictional sample data. Not affiliated with SAP. No real SAP system, data or credentials.</p>
+
+<main id="main" class="layout">
+  <section class="panel hero" aria-labelledby="scoreHeading">
+    <div class="score-block">
+      <h2 id="scoreHeading">Overall readiness</h2>
+      <p class="big-score"><span id="overallScore">–</span><span class="unit">/100</span></p>
+      <p id="overallBand" class="band-pill">–</p>
+      <p class="muted">Weighted across process fit, data quality, custom code cleanliness, change readiness and integration complexity.</p>
+    </div>
+    <div class="hero-side">
+      <h2>Recommended path</h2>
+      <p id="recommendedPath" class="path-name">–</p>
+      <ul id="rationale" class="rationale"></ul>
+      <div class="select-grid">
+        <label>History needed in new system
+          <select id="historyNeed">
+            <option value="full">Full transactional history</option>
+            <option value="selective">Selective history</option>
+            <option value="none">No history, fresh start</option>
+          </select>
+        </label>
+        <label>Appetite for process change
+          <select id="processChange">
+            <option value="high">High, redesign freely</option>
+            <option value="medium">Medium, targeted change</option>
+            <option value="low">Low, preserve today</option>
+          </select>
+        </label>
+        <label>Timeline pressure
+          <select id="timeline">
+            <option value="urgent">Urgent</option>
+            <option value="standard">Standard</option>
+            <option value="flexible">Flexible</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="heatmapHeading">
+    <div class="panel-head">
+      <div>
+        <h2 id="heatmapHeading">Readiness heatmap</h2>
+        <p class="muted">Tiles recolour live as you move the sliders below. Ready ≥75 · Watch 60–74 · At risk 45–59 · Critical &lt;45.</p>
+      </div>
+      <div class="panel-actions">
+        <button id="csvBtn" type="button">Export heatmap CSV</button>
+        <button id="copyBtn" type="button">Copy board summary</button>
+      </div>
+    </div>
+    <div id="heatmap" class="heatmap" aria-live="polite"></div>
+    <p id="actionStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="controlsHeading">
+    <h2 id="controlsHeading">Process area controls</h2>
+    <p class="muted">Score each area 0–100. For integration complexity, higher means harder, so it counts against readiness.</p>
+    <div id="areaControls" class="area-grid"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="panel" aria-labelledby="waveHeading">
+      <div class="panel-head">
+        <h2 id="waveHeading">Wave plan</h2>
+        <button id="waveBtn" type="button">Generate wave plan</button>
+      </div>
+      <p class="muted">Durations scale with integration complexity, readiness, data quality and change readiness.</p>
+      <p class="wave-total">Indicative total: <strong id="waveTotal">–</strong></p>
+      <ol id="waveList" class="wave-list"></ol>
+    </section>
+
+    <section class="panel" aria-labelledby="benefitHeading">
+      <h2 id="benefitHeading">Benefit potential</h2>
+      <p class="big-score small"><span id="benefitScore">–</span><span class="unit">/100</span></p>
+      <div id="benefitControls" class="benefit-controls"></div>
+      <p class="muted">A planning conversation aid only. These are fictional sample inputs, not a benefits forecast.</p>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="riskHeading">
+    <h2 id="riskHeading">Risk register</h2>
+    <p class="muted">Exposure = likelihood × impact (each 1–5). Sorted highest first.</p>
+    <div id="riskList" class="risk-list"></div>
+    <form id="riskForm" novalidate>
+      <h3>Add a risk</h3>
+      <div class="risk-form-grid">
+        <label class="grow">Risk title
+          <input id="riskTitle" name="riskTitle" type="text" maxlength="160" autocomplete="off"
+                 placeholder="e.g. Interface owners unavailable for testing" aria-describedby="riskTitleError">
+          <span id="riskTitleError" class="error" role="alert"></span>
+        </label>
+        <label>Likelihood (1–5)
+          <select id="riskLikelihood" aria-describedby="riskLikelihoodError">
+            <option value="1">1 — Rare</option><option value="2">2 — Unlikely</option>
+            <option value="3" selected>3 — Possible</option><option value="4">4 — Likely</option>
+            <option value="5">5 — Almost certain</option>
+          </select>
+          <span id="riskLikelihoodError" class="error" role="alert"></span>
+        </label>
+        <label>Impact (1–5)
+          <select id="riskImpact" aria-describedby="riskImpactError">
+            <option value="1">1 — Minimal</option><option value="2">2 — Minor</option>
+            <option value="3">3 — Moderate</option><option value="4" selected>4 — Major</option>
+            <option value="5">5 — Severe</option>
+          </select>
+          <span id="riskImpactError" class="error" role="alert"></span>
+        </label>
+        <button type="submit" class="primary">Add risk</button>
+      </div>
+      <p id="riskStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="summaryHeading">
+    <h2 id="summaryHeading">Board summary preview</h2>
+    <pre id="summaryPreview" class="summary" tabindex="0"></pre>
+  </section>
+</main>
+
+<footer>
+  <p>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></p>
+</footer>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
