@@ -1,0 +1,1 @@
+{"description":"Migration readiness cockpit for a fictional ECC-to-S/4HANA-style programme. Independent portfolio demo, not affiliated with SAP.","license":"MIT","name":"s4hana-transformation-cockpit","private":true,"scripts":{"test":"node --test"},"type":"module","version":"1.0.0"}
