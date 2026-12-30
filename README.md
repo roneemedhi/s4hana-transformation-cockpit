@@ -8,7 +8,9 @@ A migration readiness cockpit for a fictional ECC-to-S/4HANA-style programme, wi
 
 ## Preview
 
+![Desktop preview](docs/preview-desktop.png)
 
+![Phone preview](docs/preview-phone.png)
 
 ## Overview
 
