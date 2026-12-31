@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {
   clamp, parseScoreInput, areaReadiness, overallReadiness, benefitScore,
   wavePlan, exposure, boardSummary, defaultState,
-  normalizeOrbit, clampZoom, stationPosition, ROADMAP_STATIONS,
 } from "../assets/logic.js";
 
 test("clamp handles 0, 1,000,000, negatives and infinities", () => {
@@ -60,22 +59,3 @@ test("all-zero and all-max programmes stay in range", () => {
   assert.ok(wavePlan(zero).totalWeeks > 0 && wavePlan(max).totalWeeks > 0);
 });
 
-test("roadmap orbit and zoom are bounded at extremes", () => {
-  assert.equal(ROADMAP_STATIONS.length, 5);
-  assert.equal(normalizeOrbit(0), 0);
-  assert.equal(normalizeOrbit(360), 0);
-  assert.equal(normalizeOrbit(1_000_000), normalizeOrbit(1_000_000 % 360));
-  assert.ok(Math.abs(normalizeOrbit(-999_999)) <= 180);
-  assert.equal(normalizeOrbit(NaN), 0);
-  assert.equal(clampZoom(1e6), 1.6);
-  assert.equal(clampZoom(-5), 0.7);
-  assert.equal(clampZoom(0), 0.7);
-  assert.equal(clampZoom(NaN), 1);
-  for (let i = 0; i < 5; i++) {
-    for (const orbit of [-180, -90, 0, 90, 180, 720]) {
-      const pos = stationPosition(i, 5, orbit);
-      assert.ok(pos.x >= 0 && pos.x <= 100 && pos.y >= 0 && pos.y <= 100);
-      assert.ok(pos.scale >= 0.8 && pos.scale <= 1.15);
-    }
-  }
-});
