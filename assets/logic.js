@@ -16,8 +16,69 @@ export const BENEFITS = [
 
 export function clamp(value, min = 0, max = 100) {
   const n = Number(value);
-  if (!Number.isFinite(n)) return min;
+  if (Number.isNaN(n)) return min;
+  if (n === Infinity) return max;
+  if (n === -Infinity) return min;
   return Math.min(max, Math.max(min, n));
+}
+
+/**
+ * Parse a typed score (0-100) with an explanation when it had to be fixed.
+ * Extremes are clamped, never propagated: 1,000,000 -> 100, -500 -> 0,
+ * Infinity -> 100, blank/non-numeric -> previous value kept.
+ */
+export function parseScoreInput(raw, previous = 0) {
+  const prev = Math.round(clamp(previous));
+  const text = String(raw ?? "").trim();
+  if (text === "") {
+    return { value: prev, clamped: true, note: `Blank entry ignored, kept ${prev}. Scores run from 0 to 100.` };
+  }
+  const n = Number(text.replace(/,/g, ""));
+  if (Number.isNaN(n)) {
+    return { value: prev, clamped: true, note: `"${text}" is not a number, so ${prev} was kept. Scores run from 0 to 100.` };
+  }
+  const value = Math.round(clamp(n));
+  if (n > 100) {
+    return { value, clamped: true, note: `${text} is above the 0 to 100 scale, so it was clamped to 100.` };
+  }
+  if (n < 0) {
+    return { value, clamped: true, note: `${text} is below the 0 to 100 scale, so it was clamped to 0.` };
+  }
+  if (!Number.isInteger(n)) {
+    return { value, clamped: true, note: `${text} was rounded to the nearest whole score, ${value}.` };
+  }
+  return { value, clamped: false, note: "" };
+}
+
+/* Roadmap orbit helpers (pure, so the 3D tour maths is unit-testable). */
+export const ROADMAP_STATIONS = [
+  { id: "discover", short: "Discover", phase: "Wave 0 — Discover & fit" },
+  { id: "design", short: "Design", phase: "Wave 1 — Design & data foundations" },
+  { id: "build", short: "Build", phase: "Wave 2 — Build & migrate (pilot scope)" },
+  { id: "rollout", short: "Roll out", phase: "Wave 3 — Roll out remaining areas" },
+  { id: "cutover", short: "Cutover", phase: "Wave 4 — Cutover & hypercare" },
+];
+export function normalizeOrbit(degrees) {
+  const n = Number(degrees);
+  if (!Number.isFinite(n)) return 0;
+  return ((Math.round(n) + 180) % 360 + 360) % 360 - 180;
+}
+export function clampZoom(zoom) {
+  const n = Number(zoom);
+  if (!Number.isFinite(n)) return 1;
+  return Math.min(1.6, Math.max(0.7, Math.round(n * 10) / 10));
+}
+/** Ellipse position (percent of stage) + depth scale for station i under orbit. */
+export function stationPosition(index, count, orbitDegrees) {
+  const angle = ((index / Math.max(1, count)) * 360 + normalizeOrbit(orbitDegrees) - 90) * (Math.PI / 180);
+  const depth = Math.sin(angle); // -1 back, +1 front
+  return {
+    x: 50 + Math.cos(angle) * 38,
+    y: 50 + depth * 30,
+    scale: Math.round((0.86 + (depth + 1) * 0.13) * 100) / 100,
+    z: Math.round(depth * 10) + 20,
+    front: depth >= 0,
+  };
 }
 export function round1(n) { return Math.round(clamp(n, -1e9, 1e9) * 10) / 10; }
 

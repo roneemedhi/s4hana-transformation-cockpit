@@ -1,14 +1,14 @@
 :root{
   --bg:#eef4fb;--surface:#ffffff;--surface2:#f4f9ff;--text:#0b2240;--muted:#42597a;
-  --navy:#0a2a52;--cyan:#0077b6;--cyan-soft:#dff2fd;--border:#b9d2ea;--grid:rgba(0,119,182,.14);
+  --navy:#0a2a52;--cyan:#005f92;--cyan-soft:#dff2fd;--border:#5f86ad;--grid:rgba(0,119,182,.14);
   --ready:#0f7a4d;--ready-bg:#dcf5e8;--watch:#8a6100;--watch-bg:#fff0c2;
-  --risk:#b34a00;--risk-bg:#ffe3cf;--critical:#b00020;--critical-bg:#ffd9de;
+  --risk:#96400a;--risk-bg:#ffe3cf;--critical:#b00020;--critical-bg:#ffd9de;
   --error:#b00020;--focus:#005fcc;--shadow:0 10px 28px rgba(10,42,82,.12);
   --input:#ffffff;
 }
 html[data-theme="dark"]{
   --bg:#04101f;--surface:#0a1e36;--surface2:#0d2747;--text:#eaf4ff;--muted:#b7cbe4;
-  --navy:#d8ecff;--cyan:#4cc3ff;--cyan-soft:#123a5e;--border:#26507d;--grid:rgba(76,195,255,.13);
+  --navy:#d8ecff;--cyan:#4cc3ff;--cyan-soft:#123a5e;--border:#4a7cae;--grid:rgba(76,195,255,.13);
   --ready:#5fe3a8;--ready-bg:#0d3a2a;--watch:#ffd95e;--watch-bg:#423607;
   --risk:#ffb27a;--risk-bg:#47250d;--critical:#ff9aa8;--critical-bg:#4a1220;
   --error:#ff9aa8;--focus:#8fd6ff;--shadow:0 10px 28px rgba(0,0,0,.45);
@@ -140,3 +140,85 @@ footer a{color:var(--cyan);font-weight:650}
   .select-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+
+/* ---- Batch 2 revamp: centred alignment, 48px controls, equal cards ---- */
+:root{--wrap:1240px;--pad:clamp(1rem,4vw,2rem)}
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:var(--pad);width:100%}
+.topbar{padding:0}
+.topbar-inner{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;
+  justify-content:space-between;padding-top:1.1rem;padding-bottom:1.1rem}
+.banner{margin:1rem 0 0}
+.layout{max-width:var(--wrap);padding-inline:var(--pad);margin-inline:auto}
+button,select,input[type="text"],input[type="number"]{min-height:48px}
+button{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+input[type="range"]{height:48px;min-height:48px;margin:0;cursor:pointer}
+.skip{min-height:48px;display:inline-flex;align-items:center}
+footer a{display:inline-flex;align-items:center;min-height:48px;padding-inline:.35rem}
+.heatmap{align-items:stretch}
+.tile{height:100%;display:flex;flex-direction:column}
+.tile .tile-meta{margin-top:auto;padding-top:.4rem}
+.area-grid{align-items:stretch}
+.area-card{height:100%;display:flex;flex-direction:column}
+.two-col{align-items:stretch}
+.two-col>.panel{height:100%}
+.select-grid label{display:flex;flex-direction:column}
+.select-grid select{margin-top:auto}
+.slider-controls{display:flex;align-items:center;gap:.7rem}
+.slider-controls input[type="range"]{flex:1 1 auto;min-width:0;width:auto}
+.slider-controls input[type="number"]{flex:0 0 5.5rem;width:5.5rem;margin-top:0;text-align:center}
+.risk-form-grid label{display:flex;flex-direction:column}
+.risk-form-grid .error{margin-top:auto}
+#clampNote:empty{min-height:0;margin:0}
+
+/* ---- Roadmap 3D tour ---- */
+.roadmap-stage{position:relative;height:340px;margin:1rem 0;border:1.5px solid var(--border);
+  border-radius:14px;background:var(--surface2);overflow:hidden;perspective:900px;touch-action:pan-y}
+.roadmap-stage[hidden],.roadmap-controls[hidden]{display:none}
+.roadmap-orbit{position:absolute;left:50%;top:50%;width:76%;height:60%;
+  transform:translate(-50%,-50%);border:2px dashed var(--cyan);border-radius:50%}
+.roadmap-ring{position:absolute;inset:0;transition:transform .35s ease}
+.roadmap-centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;font-weight:800;color:var(--navy);margin:0;pointer-events:none;line-height:1.35}
+.hotspot{position:absolute;min-width:48px;min-height:48px;padding:.45rem .7rem;border-radius:999px;
+  background:var(--surface);border:2px solid var(--cyan);color:var(--text);font-weight:750;
+  display:inline-flex;gap:.45rem;align-items:center;transition:left .35s ease,top .35s ease,transform .35s ease;
+  white-space:nowrap;box-shadow:var(--shadow)}
+.hotspot-num{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;
+  background:var(--cyan);color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
+html[data-theme="dark"] .hotspot-num{color:#04101f}
+.hotspot.is-active{background:var(--cyan-soft);outline:3px solid var(--focus);outline-offset:2px}
+.hotspot.is-back{border-style:dashed}
+.roadmap-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+.roadmap-readout{font-weight:700;color:var(--muted);min-height:48px;display:inline-flex;align-items:center}
+.roadmap-readout output{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--cyan);margin-left:.35rem}
+.station-detail{border:1.5px solid var(--border);border-radius:12px;padding:1rem;background:var(--surface2)}
+.station-detail h3{color:var(--navy)}
+.station-detail p{margin:.3rem 0}
+.station-list{margin-top:1rem}
+.station-list summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:750;color:var(--cyan)}
+.station-list li{margin:.45rem 0}
+.roadmap-still .roadmap-ring,.roadmap-still .hotspot{transition:none}
+@media (max-width:560px){
+  .roadmap-stage{height:300px}
+  .hotspot{padding:.4rem .55rem;font-size:.86rem}
+  .slider-controls input[type="number"]{flex-basis:4.8rem;width:4.8rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .roadmap-ring,.hotspot{transition:none!important}
+}
+/* Hotspots scale down at the back of the ring; base size keeps the
+   effective touch target at or above 48px at minimum depth scale. */
+.hotspot{min-height:56px;min-width:56px}
+
+.area-card-head{align-items:flex-start}
+.area-score{white-space:nowrap}
+@media (max-width:560px){
+  .slider-row label{min-height:3.2em;align-items:flex-start}
+  .area-card-head{min-height:4.9em}
+}
+@media (max-width:560px){
+  .roadmap-controls{display:grid;grid-template-columns:1fr 1fr}
+  .roadmap-controls button{width:100%}
+  .roadmap-readout{justify-content:center}
+}
