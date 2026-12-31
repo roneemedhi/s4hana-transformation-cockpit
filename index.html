@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef4fb">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#04101f">
+<script src="assets/theme.js"></script>
 <title>S/4HANA Transformation Cockpit — Migration Readiness Demo</title>
 <meta name="description" content="Independent portfolio demo: migration readiness heatmap, path recommendation, wave plan and risk register for a fictional ECC-to-S/4HANA-style programme.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2713%27 fill=%27%230284c7%27/%3E%3C/svg%3E">
@@ -11,6 +15,7 @@
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <header class="topbar">
+ <div class="wrap topbar-inner">
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">▦</span>
     <div>
@@ -22,9 +27,10 @@
     <button id="themeToggle" type="button" aria-pressed="false">Dark theme</button>
     <button id="resetBtn" type="button">Reset sample data</button>
   </div>
+ </div>
 </header>
 
-<p class="banner" role="note">Independent portfolio demo with fictional sample data. Not affiliated with SAP. No real SAP system, data or credentials.</p>
+<div class="wrap"><p class="banner" role="note">Independent portfolio demo with fictional sample data. Not affiliated with SAP. No real SAP system, data or credentials.</p></div>
 
 <main id="main" class="layout">
   <section class="panel hero" aria-labelledby="scoreHeading">
@@ -81,7 +87,9 @@
 
   <section class="panel" aria-labelledby="controlsHeading">
     <h2 id="controlsHeading">Process area controls</h2>
-    <p class="muted">Score each area 0–100. For integration complexity, higher means harder, so it counts against readiness.</p>
+    <p class="muted">Score each area 0–100 with the slider or by typing a number. For integration complexity, higher means harder, so it counts against readiness.</p>
+    <p class="muted">Try typing 1000000, -500 or leaving a box blank: out-of-range entries are clamped to 0–100 and explained below, never shown as NaN or Infinity.</p>
+    <p id="clampNote" class="status" data-clamp-note role="status" aria-live="polite"></p>
     <div id="areaControls" class="area-grid"></div>
   </section>
 
@@ -103,6 +111,47 @@
       <p class="muted">A planning conversation aid only. These are fictional sample inputs, not a benefits forecast.</p>
     </section>
   </div>
+
+
+  <section class="panel" id="roadmap" aria-labelledby="roadmapHeading">
+    <h2 id="roadmapHeading">Transformation roadmap tour</h2>
+    <p class="muted" id="roadmapMode">The five wave stations, in order. Durations follow the wave plan above and update as you move the sliders.</p>
+    <div id="roadmapStage" class="roadmap-stage" tabindex="0" hidden
+         aria-label="3D roadmap stage. Arrow keys orbit, plus and minus zoom. Station hotspots are buttons.">
+      <div class="roadmap-orbit" aria-hidden="true"></div>
+      <div id="roadmapRing" class="roadmap-ring"></div>
+      <p class="roadmap-centre" aria-hidden="true">ECC-style<br>to S/4HANA-style</p>
+    </div>
+    <div id="roadmapControls" class="roadmap-controls" hidden>
+      <button id="tourPrev" type="button">Previous station</button>
+      <button id="tourPlay" type="button" aria-pressed="false">Play tour</button>
+      <button id="tourNext" type="button">Next station</button>
+      <button id="orbitLeft" type="button" aria-label="Orbit left">Orbit left</button>
+      <span class="roadmap-readout">Orbit <output id="orbitOut">0°</output></span>
+      <button id="orbitRight" type="button" aria-label="Orbit right">Orbit right</button>
+      <button id="zoomOutBtn" type="button" aria-label="Zoom out">Zoom out</button>
+      <span class="roadmap-readout">Zoom <output id="zoomOut">100%</output></span>
+      <button id="zoomIn" type="button" aria-label="Zoom in">Zoom in</button>
+      <button id="roadmapReset" type="button">Reset view</button>
+    </div>
+    <div class="station-detail" aria-live="polite">
+      <h3 id="stationTitle" tabindex="-1">Wave 0 — Discover &amp; fit</h3>
+      <p id="stationMeta" class="muted">Station 1 of 5</p>
+      <p id="stationBody">Fit-to-standard workshops, scope and value case</p>
+      <p id="stationExit"><strong>Exit gate:</strong> Signed scope and process inventory</p>
+      <p id="tourProgress" class="status" role="status"></p>
+    </div>
+    <details class="station-list">
+      <summary>Station list (text version, works without JavaScript)</summary>
+      <ol>
+        <li><strong>Wave 0 — Discover &amp; fit.</strong> Fit-to-standard workshops, scope and value case. Exit: signed scope and process inventory.</li>
+        <li><strong>Wave 1 — Design &amp; data foundations.</strong> Solution design, master-data cleansing, integration design. Exit: design sign-off and data quality gate.</li>
+        <li><strong>Wave 2 — Build &amp; migrate (pilot scope).</strong> Configuration, extensions, first migration rehearsal. Exit: pilot processes pass end-to-end tests.</li>
+        <li><strong>Wave 3 — Roll out remaining areas.</strong> Remaining process areas in readiness order, training. Exit: user acceptance sign-off per area.</li>
+        <li><strong>Wave 4 — Cutover &amp; hypercare.</strong> Cutover rehearsal, go-live, hypercare and benefits tracking. Exit: stable operations and benefits baseline.</li>
+      </ol>
+    </details>
+  </section>
 
   <section class="panel" aria-labelledby="riskHeading">
     <h2 id="riskHeading">Risk register</h2>
@@ -148,5 +197,6 @@
   <p>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></p>
 </footer>
 <script type="module" src="assets/app.js"></script>
+<script type="module" src="assets/roadmap.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 import {
   DIMENSIONS, BENEFITS, defaultState, sanitiseState, areaReadiness, weakestDimension,
   riskBand, overallReadiness, benefitScore, recommendPath, wavePlan, exposure,
-  validateRisk, sortedRisks, heatmapCsv, boardSummary,
+  validateRisk, sortedRisks, heatmapCsv, boardSummary, parseScoreInput,
 } from "./logic.js";
 
 const STORAGE_KEY = "s4cockpit:v1";
@@ -15,13 +15,18 @@ const els = {
   benefitScore: $("benefitScore"), benefitControls: $("benefitControls"), riskList: $("riskList"),
   riskForm: $("riskForm"), riskTitle: $("riskTitle"), riskLikelihood: $("riskLikelihood"),
   riskImpact: $("riskImpact"), riskStatus: $("riskStatus"), summaryPreview: $("summaryPreview"),
+  clampNote: $("clampNote"),
 };
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? sanitiseState(JSON.parse(raw)) : defaultState();
-  } catch { return defaultState(); }
+    if (raw) return sanitiseState(JSON.parse(raw));
+  } catch { /* fall through to defaults */ }
+  const fresh = defaultState();
+  // theme.js already resolved saved choice / system preference pre-paint.
+  if (document.documentElement.dataset.theme === "dark") fresh.theme = "dark";
+  return fresh;
 }
 let state = loadState();
 
@@ -45,9 +50,14 @@ function buildControls() {
           <label for="${slug(area.name)}-${d.key}">${d.label}
             <output id="${slug(area.name)}-${d.key}-out" for="${slug(area.name)}-${d.key}">${area[d.key]}</output>
           </label>
-          <input type="range" min="0" max="100" step="1" value="${area[d.key]}"
-                 id="${slug(area.name)}-${d.key}" data-area="${esc(area.name)}" data-key="${d.key}"
-                 aria-label="${esc(area.name)} ${d.label}">
+          <div class="slider-controls">
+            <input type="range" min="0" max="100" step="1" value="${area[d.key]}"
+                   id="${slug(area.name)}-${d.key}" data-area="${esc(area.name)}" data-key="${d.key}"
+                   aria-label="${esc(area.name)} ${d.label} slider">
+            <input type="number" inputmode="numeric" value="${area[d.key]}"
+                   id="${slug(area.name)}-${d.key}-num" data-area-num="${esc(area.name)}" data-key="${d.key}"
+                   aria-label="${esc(area.name)} ${d.label}, type a score from 0 to 100">
+          </div>
         </div>`).join("")}
     </article>`).join("");
 
@@ -56,22 +66,56 @@ function buildControls() {
       <label for="benefit-${b.key}">${b.label}
         <output id="benefit-${b.key}-out" for="benefit-${b.key}">${state.benefits[b.key]}</output>
       </label>
-      <input type="range" min="0" max="100" step="1" value="${state.benefits[b.key]}"
-             id="benefit-${b.key}" data-benefit="${b.key}" aria-label="${b.label}">
+      <div class="slider-controls">
+        <input type="range" min="0" max="100" step="1" value="${state.benefits[b.key]}"
+               id="benefit-${b.key}" data-benefit="${b.key}" aria-label="${b.label} slider">
+        <input type="number" inputmode="numeric" value="${state.benefits[b.key]}"
+               id="benefit-${b.key}-num" data-benefit-num="${b.key}"
+               aria-label="${b.label}, type a score from 0 to 100">
+      </div>
     </div>`).join("");
 
+  const syncScore = (baseId, value) => {
+    const slider = $(baseId), num = $(`${baseId}-num`), out = $(`${baseId}-out`);
+    if (slider) slider.value = value;
+    if (num && document.activeElement !== num) num.value = value;
+    if (out) out.textContent = value;
+  };
   els.areaControls.querySelectorAll("input[data-area]").forEach((input) => {
     input.addEventListener("input", () => {
       const area = state.areas.find((a) => a.name === input.dataset.area);
       area[input.dataset.key] = Number(input.value);
-      $(`${input.id}-out`).textContent = input.value;
+      syncScore(input.id, input.value);
+      save(); render();
+    });
+  });
+  els.areaControls.querySelectorAll("input[data-area-num]").forEach((input) => {
+    input.addEventListener("change", () => {
+      const area = state.areas.find((a) => a.name === input.dataset.areaNum);
+      const parsed = parseScoreInput(input.value, area[input.dataset.key]);
+      area[input.dataset.key] = parsed.value;
+      input.value = parsed.value;
+      els.clampNote.textContent = parsed.note
+        ? `${area.name}: ${parsed.note}` : "";
+      syncScore(input.id.replace(/-num$/, ""), parsed.value);
       save(); render();
     });
   });
   els.benefitControls.querySelectorAll("input[data-benefit]").forEach((input) => {
     input.addEventListener("input", () => {
       state.benefits[input.dataset.benefit] = Number(input.value);
-      $(`${input.id}-out`).textContent = input.value;
+      syncScore(input.id, input.value);
+      save(); render();
+    });
+  });
+  els.benefitControls.querySelectorAll("input[data-benefit-num]").forEach((input) => {
+    input.addEventListener("change", () => {
+      const key = input.dataset.benefitNum;
+      const parsed = parseScoreInput(input.value, state.benefits[key]);
+      state.benefits[key] = parsed.value;
+      input.value = parsed.value;
+      els.clampNote.textContent = parsed.note || "";
+      syncScore(input.id.replace(/-num$/, ""), parsed.value);
       save(); render();
     });
   });
@@ -148,6 +192,7 @@ function render() {
   });
 
   els.benefitScore.textContent = benefitScore(state.benefits);
+  document.dispatchEvent(new CustomEvent("cockpit:state", { detail: state }));
   renderWave();
   renderRisks();
   els.summaryPreview.textContent = boardSummary(state);
