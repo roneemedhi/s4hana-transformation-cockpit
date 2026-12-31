@@ -50,36 +50,6 @@ export function parseScoreInput(raw, previous = 0) {
   return { value, clamped: false, note: "" };
 }
 
-/* Roadmap orbit helpers (pure, so the 3D tour maths is unit-testable). */
-export const ROADMAP_STATIONS = [
-  { id: "discover", short: "Discover", phase: "Wave 0 — Discover & fit" },
-  { id: "design", short: "Design", phase: "Wave 1 — Design & data foundations" },
-  { id: "build", short: "Build", phase: "Wave 2 — Build & migrate (pilot scope)" },
-  { id: "rollout", short: "Roll out", phase: "Wave 3 — Roll out remaining areas" },
-  { id: "cutover", short: "Cutover", phase: "Wave 4 — Cutover & hypercare" },
-];
-export function normalizeOrbit(degrees) {
-  const n = Number(degrees);
-  if (!Number.isFinite(n)) return 0;
-  return ((Math.round(n) + 180) % 360 + 360) % 360 - 180;
-}
-export function clampZoom(zoom) {
-  const n = Number(zoom);
-  if (!Number.isFinite(n)) return 1;
-  return Math.min(1.6, Math.max(0.7, Math.round(n * 10) / 10));
-}
-/** Ellipse position (percent of stage) + depth scale for station i under orbit. */
-export function stationPosition(index, count, orbitDegrees) {
-  const angle = ((index / Math.max(1, count)) * 360 + normalizeOrbit(orbitDegrees) - 90) * (Math.PI / 180);
-  const depth = Math.sin(angle); // -1 back, +1 front
-  return {
-    x: 50 + Math.cos(angle) * 38,
-    y: 50 + depth * 30,
-    scale: Math.round((0.86 + (depth + 1) * 0.13) * 100) / 100,
-    z: Math.round(depth * 10) + 20,
-    front: depth >= 0,
-  };
-}
 export function round1(n) { return Math.round(clamp(n, -1e9, 1e9) * 10) / 10; }
 
 export function defaultState() {

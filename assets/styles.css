@@ -171,54 +171,12 @@ footer a{display:inline-flex;align-items:center;min-height:48px;padding-inline:.
 .risk-form-grid .error{margin-top:auto}
 #clampNote:empty{min-height:0;margin:0}
 
-/* ---- Roadmap 3D tour ---- */
-.roadmap-stage{position:relative;height:340px;margin:1rem 0;border:1.5px solid var(--border);
-  border-radius:14px;background:var(--surface2);overflow:hidden;perspective:900px;touch-action:pan-y}
-.roadmap-stage[hidden],.roadmap-controls[hidden]{display:none}
-.roadmap-orbit{position:absolute;left:50%;top:50%;width:76%;height:60%;
-  transform:translate(-50%,-50%);border:2px dashed var(--cyan);border-radius:50%}
-.roadmap-ring{position:absolute;inset:0;transition:transform .35s ease}
-.roadmap-centre{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  text-align:center;font-weight:800;color:var(--navy);margin:0;pointer-events:none;line-height:1.35}
-.hotspot{position:absolute;min-width:48px;min-height:48px;padding:.45rem .7rem;border-radius:999px;
-  background:var(--surface);border:2px solid var(--cyan);color:var(--text);font-weight:750;
-  display:inline-flex;gap:.45rem;align-items:center;transition:left .35s ease,top .35s ease,transform .35s ease;
-  white-space:nowrap;box-shadow:var(--shadow)}
-.hotspot-num{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;
-  background:var(--cyan);color:#fff;font-family:ui-monospace,Menlo,Consolas,monospace}
-html[data-theme="dark"] .hotspot-num{color:#04101f}
-.hotspot.is-active{background:var(--cyan-soft);outline:3px solid var(--focus);outline-offset:2px}
-.hotspot.is-back{border-style:dashed}
-.roadmap-controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
-.roadmap-readout{font-weight:700;color:var(--muted);min-height:48px;display:inline-flex;align-items:center}
-.roadmap-readout output{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--cyan);margin-left:.35rem}
-.station-detail{border:1.5px solid var(--border);border-radius:12px;padding:1rem;background:var(--surface2)}
-.station-detail h3{color:var(--navy)}
-.station-detail p{margin:.3rem 0}
-.station-list{margin-top:1rem}
-.station-list summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:750;color:var(--cyan)}
-.station-list li{margin:.45rem 0}
-.roadmap-still .roadmap-ring,.roadmap-still .hotspot{transition:none}
 @media (max-width:560px){
-  .roadmap-stage{height:300px}
-  .hotspot{padding:.4rem .55rem;font-size:.86rem}
   .slider-controls input[type="number"]{flex-basis:4.8rem;width:4.8rem}
 }
-@media (prefers-reduced-motion:reduce){
-  .roadmap-ring,.hotspot{transition:none!important}
-}
-/* Hotspots scale down at the back of the ring; base size keeps the
-   effective touch target at or above 48px at minimum depth scale. */
-.hotspot{min-height:56px;min-width:56px}
-
 .area-card-head{align-items:flex-start}
 .area-score{white-space:nowrap}
 @media (max-width:560px){
   .slider-row label{min-height:3.2em;align-items:flex-start}
   .area-card-head{min-height:4.9em}
-}
-@media (max-width:560px){
-  .roadmap-controls{display:grid;grid-template-columns:1fr 1fr}
-  .roadmap-controls button{width:100%}
-  .roadmap-readout{justify-content:center}
 }

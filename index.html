@@ -112,47 +112,6 @@
     </section>
   </div>
 
-
-  <section class="panel" id="roadmap" aria-labelledby="roadmapHeading">
-    <h2 id="roadmapHeading">Transformation roadmap tour</h2>
-    <p class="muted" id="roadmapMode">The five wave stations, in order. Durations follow the wave plan above and update as you move the sliders.</p>
-    <div id="roadmapStage" class="roadmap-stage" tabindex="0" hidden
-         aria-label="3D roadmap stage. Arrow keys orbit, plus and minus zoom. Station hotspots are buttons.">
-      <div class="roadmap-orbit" aria-hidden="true"></div>
-      <div id="roadmapRing" class="roadmap-ring"></div>
-      <p class="roadmap-centre" aria-hidden="true">ECC-style<br>to S/4HANA-style</p>
-    </div>
-    <div id="roadmapControls" class="roadmap-controls" hidden>
-      <button id="tourPrev" type="button">Previous station</button>
-      <button id="tourPlay" type="button" aria-pressed="false">Play tour</button>
-      <button id="tourNext" type="button">Next station</button>
-      <button id="orbitLeft" type="button" aria-label="Orbit left">Orbit left</button>
-      <span class="roadmap-readout">Orbit <output id="orbitOut">0°</output></span>
-      <button id="orbitRight" type="button" aria-label="Orbit right">Orbit right</button>
-      <button id="zoomOutBtn" type="button" aria-label="Zoom out">Zoom out</button>
-      <span class="roadmap-readout">Zoom <output id="zoomOut">100%</output></span>
-      <button id="zoomIn" type="button" aria-label="Zoom in">Zoom in</button>
-      <button id="roadmapReset" type="button">Reset view</button>
-    </div>
-    <div class="station-detail" aria-live="polite">
-      <h3 id="stationTitle" tabindex="-1">Wave 0 — Discover &amp; fit</h3>
-      <p id="stationMeta" class="muted">Station 1 of 5</p>
-      <p id="stationBody">Fit-to-standard workshops, scope and value case</p>
-      <p id="stationExit"><strong>Exit gate:</strong> Signed scope and process inventory</p>
-      <p id="tourProgress" class="status" role="status"></p>
-    </div>
-    <details class="station-list">
-      <summary>Station list (text version, works without JavaScript)</summary>
-      <ol>
-        <li><strong>Wave 0 — Discover &amp; fit.</strong> Fit-to-standard workshops, scope and value case. Exit: signed scope and process inventory.</li>
-        <li><strong>Wave 1 — Design &amp; data foundations.</strong> Solution design, master-data cleansing, integration design. Exit: design sign-off and data quality gate.</li>
-        <li><strong>Wave 2 — Build &amp; migrate (pilot scope).</strong> Configuration, extensions, first migration rehearsal. Exit: pilot processes pass end-to-end tests.</li>
-        <li><strong>Wave 3 — Roll out remaining areas.</strong> Remaining process areas in readiness order, training. Exit: user acceptance sign-off per area.</li>
-        <li><strong>Wave 4 — Cutover &amp; hypercare.</strong> Cutover rehearsal, go-live, hypercare and benefits tracking. Exit: stable operations and benefits baseline.</li>
-      </ol>
-    </details>
-  </section>
-
   <section class="panel" aria-labelledby="riskHeading">
     <h2 id="riskHeading">Risk register</h2>
     <p class="muted">Exposure = likelihood × impact (each 1–5). Sorted highest first.</p>
@@ -197,6 +156,5 @@
   <p>© Ronee Medhi · <a href="https://productbyronee.me">productbyronee.me</a> · <a href="https://www.linkedin.com/in/roneemedhi">LinkedIn</a></p>
 </footer>
 <script type="module" src="assets/app.js"></script>
-<script type="module" src="assets/roadmap.js"></script>
 </body>
 </html>
